@@ -98,6 +98,8 @@ body.shaking .reindeer * { animation-play-state: paused !important; }
 @keyframes breathe { 50% { transform: scale(1.025, .98); } }
 .tl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 #hatTip { transform-origin: 50% 39.3%; will-change: transform; }
+#brim { will-change: transform; }
+.fx-face { opacity: 0; will-change: transform, opacity; transform-origin: 50% 42%; }
 #dizzy { position: absolute; left: 15%; width: 70%; top: 5%; opacity: 0; will-change: opacity; pointer-events: none; }
 #dizzy svg { display: block; width: 100%; height: auto; overflow: visible; }
 #dizzy .spin { animation: spin 1s linear infinite; animation-play-state: paused; transform-origin: 50% 68%; }

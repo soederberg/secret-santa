@@ -1,7 +1,7 @@
 /* Spellogik: inloggning, skaka tomten, avslöjande, snö och ljud. */
 (function () {
   const $ = id => document.getElementById(id);
-  const tomte = $('tomte'), hatTip = $('hatTip'), dizzy = $('dizzy'), bubble = $('bubble');
+  const tomte = $('tomte'), hatTip = $('hatTip'), brim = $('brim'), browsEl = $('brows'), faceEl = $('surprise'), pupils = $('pupils'), dizzy = $('dizzy'), bubble = $('bubble');
   const meter = $('meter'), meterFill = $('meterFill'), shadow = $('tshadow');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
@@ -107,6 +107,15 @@
   }
   // Pentatonisk skala – låter alltid fint, och tonen stiger ju närmare målet man kommer
   const SCALE = [523, 587, 659, 784, 880, 1046, 1175, 1319, 1568, 1760, 2093];
+  // litet förvånat "oj!" när man tar tag i tomten
+  function gasp() {
+    if (!soundOn || !ac || ac.state !== 'running') return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(900, t + .14);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+    o.connect(g).connect(master); o.start(t); o.stop(t + .25);
+  }
   function fanfare() {
     [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => bell(f, i * .11 + (i > 3 ? .1 : 0), .13));
   }
@@ -117,6 +126,7 @@
    * Fysiken räknas i små delsteg så att den blir jämn oavsett bildfrekvens.
    */
   const pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+  let surp = 0, surpVel = 0, surpriseUntil = 0;
   let rot = 0, rotVel = 0, hat = 0, hatVel = 0, sqx = 0, sqVel = 0;
   let energy = 0, progress = 0, shownProgress = 0, milestone = 0;
   let dragging = false, grab = { x: 0, y: 0 }, pointerId = null;
@@ -140,6 +150,7 @@
     e.preventDefault();
     unlockAudio();
     dragging = true; pointerId = e.pointerId;
+    if (surp < .3) gasp();
     try { tomte.setPointerCapture(e.pointerId); } catch (err) {}
     tomte.classList.add('grabbing');
     document.body.classList.add('shaking');
@@ -177,6 +188,7 @@
     else onMove(e.clientX, e.clientY, e.timeStamp);
   });
   const release = () => {
+    if (dragging) surpriseUntil = performance.now() + 700;
     if (dragging) unlockAudio();
     dragging = false; pointerId = null; dirX = 0; swing = 0;
     target.x = 0; target.y = 0;
@@ -228,6 +240,10 @@
     const ay = K * (target.y - pos.y) - C * vel.y;
     vel.x += ax * h; vel.y += ay * h;
     pos.x += vel.x * h; pos.y += vel.y * h;
+    // förvåning: poppar fram snabbt (med lite överslag) och lägger sig långsamt
+    const sT = dragging || performance.now() < surpriseUntil ? 1 : 0;
+    surpVel += ((sT ? 520 : 90) * (sT - surp) - (sT ? 18 : 16) * surpVel) * h;
+    surp += surpVel * h;
     // lutning: tomten lutar efter rörelsen och svänger som en pendel
     const rTarget = Math.max(-32, Math.min(32, vel.x * .028 - ax * .0011));
     rotVel += (260 * (rTarget - rot) - 14 * rotVel) * h;
@@ -252,7 +268,18 @@
 
     const sx = 1 + sqx, sy = 1 - sqx * .8;
     tomte.style.transform = `translate3d(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-    hatTip.style.transform = `rotate(${hat.toFixed(2)}deg)`;
+    // luvan lyfts när tomten blir förvånad så att de stora ögonen syns
+    const sv = Math.max(0, surp), u = home.h / 300; // px per ritenhet
+    const lift = (-sv * 15 * u).toFixed(2);
+    hatTip.style.transform = `translate3d(0, ${lift}px, 0) rotate(${hat.toFixed(2)}deg)`;
+    brim.style.transform = `translate3d(0, ${lift}px, 0)`;
+    browsEl.style.transform = `translate3d(0, ${(-sv * 19 * u).toFixed(2)}px, 0)`;
+    const sc = (.55 + .45 * surp).toFixed(3), op = Math.min(1, sv * 1.4).toFixed(2);
+    faceEl.style.transform = `scale(${sc})`;
+    faceEl.style.opacity = op; browsEl.style.opacity = op; pupils.style.opacity = op;
+    // pupillerna släpar efter rörelsen och skakar runt
+    const px = Math.max(-4, Math.min(4, -vel.x * .006)) * u, py = Math.max(-4, Math.min(4, -vel.y * .006)) * u;
+    pupils.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${sc})`;
     const dz = Math.min(1, Math.max(0, (energy - .25) * 2));
     dizzy.style.opacity = dz.toFixed(2);
     if ((dz > 0) !== dizzyOn) { dizzyOn = dz > 0; dizzy.classList.toggle('on', dizzyOn); }
