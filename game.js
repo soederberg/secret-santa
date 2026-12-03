@@ -8,7 +8,10 @@
 
   /* ---------------- data från länken ---------------- */
   const tok = location.hash.replace(/^#/, '');
-  const data = tok ? SS.decode(tok) : null;
+  const raw = tok ? SS.decode(tok) : null;
+  // Länkar från en gammal dragning (med personer som inte längre är med) gäller inte
+  const isOld = raw && (raw.v !== SS.LIST_ID || !SS.HUMANS.includes(raw.g) || !SS.HUMANS.includes(raw.r));
+  const data = isOld ? null : raw;
   const doneKey = data ? 'ss-done-' + data.id + '-' + data.g : '';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -21,6 +24,7 @@
 
   if (!data) {
     $('nolink').hidden = false;
+    if (isOld) $('nolink').querySelector('p:not(.lead)').innerHTML = 'Den här länken kommer från en <b>gammal dragning</b> och gäller inte längre. Be den som håller i Secret Santa om din nya länk.';
   } else {
     phases = data.t ? ['__ted__', data.r] : [data.r];
     $('login').hidden = false;

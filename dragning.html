@@ -118,18 +118,33 @@
     const budget = $('budget').value.trim();
     const pairs = SS.draw();
     const links = pairs.map(p => {
-      const obj = { id: p.id, g: p.g, r: p.r };
+      const obj = { id: p.id, g: p.g, r: p.r, v: SS.LIST_ID };
       if (p.t) obj.t = 1;
       if (budget) obj.b = budget;
       return { g: p.g, url: base + '#' + SS.encode(obj) };
     });
-    const saved = { id: pairs[0].id, at: Date.now(), budget, links };
+    const saved = { id: pairs[0].id, v: SS.LIST_ID, at: Date.now(), budget, links };
     save(saved);
     render(saved);
   });
   $('copyAll').addEventListener('click', () => copyText($('allText').value, $('copyAll')));
 
-  render(load());
+  // En sparad dragning som inte matchar dagens deltagarlista (t.ex. med Sigge/Charlie) kastas
+  (function () {
+    const saved = load();
+    if (!saved) return render(null);
+    const names = (saved.links || []).map(l => l.g).sort().join(',');
+    if (names !== SS.HUMANS.slice().sort().join(',') || saved.v !== SS.LIST_ID) {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      $('drawMeta').textContent = '';
+      const n = document.createElement('p');
+      n.className = 'note';
+      n.innerHTML = '<b>Deltagarlistan har ändrats.</b> Den gamla dragningen är borttagen – gör en ny dragning och skicka de nya länkarna till alla.';
+      $('result').before(n);
+      return render(null);
+    }
+    render(saved);
+  })();
 
   // lite snö
   const cv = $('fx'), ctx = cv.getContext('2d');

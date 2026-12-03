@@ -2,6 +2,11 @@
 (function () {
   const HUMANS = ['Kerstin', 'Lennart', 'Victoria', 'Hampus', 'Clara', 'Marcus', 'Anna'];
   const DOG = 'Ted';
+  // Kort fingeravtryck av deltagarlistan. Länkar från en dragning med en annan lista gäller inte.
+  const LIST = HUMANS.concat(DOG).join('|');
+  let h = 0;
+  for (let i = 0; i < LIST.length; i++) h = (h * 31 + LIST.charCodeAt(i)) >>> 0;
+  const LIST_ID = h.toString(36);
   const KEY = 'tomtenisse-renar-julafton';
 
   function rand(n) {
@@ -63,5 +68,5 @@
     return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   }
 
-  window.SS = { HUMANS, DOG, draw, encode, decode, norm };
+  window.SS = { HUMANS, DOG, LIST_ID, draw, encode, decode, norm };
 })();
