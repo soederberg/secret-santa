@@ -15,8 +15,8 @@ Gör inte om dragningen efter att länkarna skickats; då slutar de gamla länka
 
 ## Regler i dragningen
 
-- Deltagare: Kerstin, Lennart, Victoria, Hampus, Clara, Marcus, Anna, Sigge, Charlie och Ted (hund).
-- De nio människorna får exakt en annan människa var – ingen drar sig själv och ingen blir utan.
+- Deltagare: Kerstin, Lennart, Victoria, Hampus, Clara, Marcus, Anna och Ted (hund).
+- De sju människorna får exakt en annan människa var – ingen drar sig själv och ingen blir utan.
 - Ted köper inga klappar men får en: en slumpad person får Ted **och** sin vanliga person.
 
 ## Filer

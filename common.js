@@ -1,6 +1,6 @@
 /* Delad logik för Secret Santa: deltagare, dragning och kodning av länkar. */
 (function () {
-  const HUMANS = ['Kerstin', 'Lennart', 'Victoria', 'Hampus', 'Clara', 'Marcus', 'Anna', 'Sigge', 'Charlie'];
+  const HUMANS = ['Kerstin', 'Lennart', 'Victoria', 'Hampus', 'Clara', 'Marcus', 'Anna'];
   const DOG = 'Ted';
   const KEY = 'tomtenisse-renar-julafton';
 
