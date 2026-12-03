@@ -17,7 +17,9 @@
 <body>
 
 <!-- ============ BAKGRUNDSLANDSKAP ============ -->
-<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<!-- Statiska delar ritas en gång. Allt som rör sig ligger i egna lager som bara
+     flyttas/tonas (billigt för mobilens grafikkrets) så att skakandet aldrig laggar. -->
+<svg id="scene" class="layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#070b26"/>
@@ -28,12 +30,6 @@
       <stop offset="0" stop-color="#fff6d5" stop-opacity=".55"/>
       <stop offset="1" stop-color="#fff6d5" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="aur1" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3cffb0" stop-opacity="0"/>
-      <stop offset=".3" stop-color="#3cffb0" stop-opacity=".55"/>
-      <stop offset=".7" stop-color="#4ad9ff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#b06bff" stop-opacity="0"/>
-    </linearGradient>
     <linearGradient id="snow1" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c3d0ef"/><stop offset="1" stop-color="#9fb0dc"/>
     </linearGradient>
@@ -47,20 +43,10 @@
       <stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/>
       <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
     </radialGradient>
-    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
-    <filter id="blur20"><feGaussianBlur stdDeviation="20"/></filter>
   </defs>
 
   <rect width="1600" height="900" fill="url(#sky)"/>
   <g id="stars"></g>
-
-  <!-- Norrsken -->
-  <g filter="url(#blur20)" class="aurora">
-    <path d="M-50 260 C 250 120, 450 300, 750 170 S 1250 120, 1650 230 L1650 300 C 1250 200, 1000 260, 750 250 S 250 220, -50 330Z" fill="url(#aur1)"/>
-  </g>
-  <g filter="url(#blur20)" class="aurora a2">
-    <path d="M-50 180 C 300 60, 600 220, 900 110 S 1400 60, 1650 140 L1650 190 C 1300 120, 1000 200, 850 170 S 300 140, -50 240Z" fill="url(#aur1)"/>
-  </g>
 
   <!-- Måne -->
   <circle cx="1220" cy="170" r="190" fill="url(#moonGlow)"/>
@@ -68,23 +54,6 @@
   <circle cx="1196" cy="152" r="12" fill="#efe0b0" opacity=".7"/>
   <circle cx="1240" cy="192" r="17" fill="#efe0b0" opacity=".6"/>
   <circle cx="1246" cy="142" r="7" fill="#efe0b0" opacity=".7"/>
-
-  <!-- Flygande släde med renar -->
-  <g class="sleighPath"><g class="sleighBob">
-    <g id="sleigh" fill="#1a1440" stroke="#1a1440">
-      <!-- släde -->
-      <path d="M0 30 q-10 0 -8 -14 l6 -18 h44 q12 0 12 14 v10 q0 8 -10 8z" stroke="none"/>
-      <path d="M-14 38 h70 q10 0 12 -8" fill="none" stroke-width="3" stroke-linecap="round"/>
-      <path d="M6 30 v8 M44 30 v8" stroke-width="3"/>
-      <!-- tomte i släden -->
-      <circle cx="28" cy="-10" r="9" stroke="none"/>
-      <path d="M22 -14 L34 -40 L38 -12z" stroke="none"/>
-      <!-- säck -->
-      <ellipse cx="6" cy="-4" rx="12" ry="10" stroke="none"/>
-      <!-- tömmar -->
-      <path d="M60 8 L 230 -6" fill="none" stroke-width="1.5"/>
-    </g>
-  </g></g>
 
   <!-- Avlägsna berg -->
   <path d="M0 560 L120 470 L210 520 L330 410 L460 500 L560 440 L700 520 L820 430 L960 510 L1080 420 L1210 500 L1330 440 L1460 510 L1600 450 L1600 900 L0 900Z" fill="#2a3577"/>
@@ -102,11 +71,11 @@
     <path d="M-16 46 L85 -18 L186 46 Z" fill="#3d2a2a"/>
     <path d="M-20 48 Q -10 34 0 40 L85 -22 L170 40 Q 182 34 190 48 Q 180 40 172 46 Q 160 40 150 47 L85 6 L20 47 Q 10 40 0 46 Q -10 42 -20 48Z" fill="#fff"/>
     <rect x="120" y="-14" width="18" height="34" fill="#5a3b3b"/><rect x="117" y="-18" width="24" height="8" fill="#fff"/>
-    <g class="smoke"><circle cx="129" cy="-30" r="9"/><circle cx="135" cy="-52" r="12"/><circle cx="127" cy="-78" r="15"/></g>
+    <g fill="#d8def0"><circle cx="129" cy="-30" r="8" opacity=".5"/><circle cx="135" cy="-50" r="11" opacity=".35"/><circle cx="128" cy="-74" r="14" opacity=".2"/></g>
     <circle cx="45" cy="80" r="50" fill="url(#winGlow)"/>
     <circle cx="128" cy="80" r="50" fill="url(#winGlow)"/>
-    <rect x="28" y="64" width="34" height="32" fill="#ffd77e" class="win"/>
-    <rect x="110" y="64" width="34" height="32" fill="#ffd77e" class="win w2"/>
+    <rect x="28" y="64" width="34" height="32" fill="#ffd77e"/>
+    <rect x="110" y="64" width="34" height="32" fill="#ffd77e"/>
     <path d="M45 64 v32 M28 80 h34 M127 64 v32 M110 80 h34" stroke="#f5efe2" stroke-width="3"/>
     <rect x="26" y="62" width="38" height="36" fill="none" stroke="#f5efe2" stroke-width="3"/>
     <rect x="108" y="62" width="38" height="36" fill="none" stroke="#f5efe2" stroke-width="3"/>
@@ -119,80 +88,107 @@
   <g id="treesMid"></g>
   <path d="M0 800 C 300 770, 520 790, 800 785 S 1300 770, 1600 795 L1600 900 L0 900Z" fill="url(#snow3)"/>
   <g id="treesFront"></g>
-  <!-- glitter i snön -->
-  <g id="glitter"></g>
 </svg>
+
+<!-- Blinkande stjärnor, glitter och julgransljus: två lager som tonas växelvis -->
+<svg id="twA" class="layer tw" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<svg id="twB" class="layer tw b" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+
+<!-- Norrsken -->
+<svg id="aurora" class="layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="aur1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3cffb0" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#3cffb0" stop-opacity=".45"/>
+      <stop offset=".7" stop-color="#4ad9ff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#b06bff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur20" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <g filter="url(#blur20)">
+    <path d="M-50 260 C 250 120, 450 300, 750 170 S 1250 120, 1650 230 L1650 300 C 1250 200, 1000 260, 750 250 S 250 220, -50 330Z" fill="url(#aur1)"/>
+    <path d="M-50 180 C 300 60, 600 220, 900 110 S 1400 60, 1650 140 L1650 190 C 1300 120, 1000 200, 850 170 S 300 140, -50 240Z" fill="url(#aur1)" opacity=".7"/>
+  </g>
+</svg>
+
+<!-- Flygande släde med renar -->
+<div id="sleighFly" aria-hidden="true"><div class="bob">
+  <svg viewBox="-25 -50 290 100">
+    <g id="sleigh" fill="#1a1440" stroke="#1a1440">
+      <path d="M0 30 q-10 0 -8 -14 l6 -18 h44 q12 0 12 14 v10 q0 8 -10 8z" stroke="none"/>
+      <path d="M-14 38 h70 q10 0 12 -8" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <path d="M6 30 v8 M44 30 v8" stroke-width="3"/>
+      <circle cx="28" cy="-10" r="9" stroke="none"/>
+      <path d="M22 -14 L34 -40 L38 -12z" stroke="none"/>
+      <ellipse cx="6" cy="-4" rx="12" ry="10" stroke="none"/>
+      <path d="M60 8 L 230 -6" fill="none" stroke-width="1.5"/>
+    </g>
+  </svg>
+</div></div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <!-- ============ SCEN MED TOMTE OCH RENAR ============ -->
 <div id="stage">
-  <div class="shadow" id="shadowL"></div>
   <svg class="reindeer" id="deerL" viewBox="0 0 220 220" aria-hidden="true"></svg>
 
   <div id="tomteWrap">
     <div class="bubble hide" id="bubble">Ta tag i mig &amp; skaka!</div>
     <div class="shadow tshadow" id="tshadow"></div>
-    <div id="tomte" tabindex="0" role="button" aria-label="Tomten – dra och skaka honom med musen eller fingret. Du kan också trycka på mellanslag upprepade gånger.">
-      <svg viewBox="0 0 200 300" aria-hidden="true">
-        <defs>
-          <radialGradient id="cheek"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".7"/><stop offset="1" stop-color="#ff8f8f" stop-opacity="0"/></radialGradient>
-          <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0303f"/><stop offset="1" stop-color="#a5121f"/></linearGradient>
-          <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0384a"/><stop offset="1" stop-color="#b3101f"/></linearGradient>
-        </defs>
-        <!-- säck -->
-        <g id="sack">
-          <path d="M140 150 q40 -10 48 40 q6 50 -30 56 q-30 4 -34 -36 q-2 -40 16 -60z" fill="#8a5a33"/>
-          <path d="M140 152 q10 -12 20 -2" stroke="#5b3a1e" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path d="M158 190 q8 16 4 34" stroke="#6e4524" stroke-width="3" fill="none" opacity=".6"/>
-          <rect x="146" y="138" width="16" height="14" rx="2" fill="#2f9e5b" transform="rotate(-14 154 145)"/>
-          <rect x="132" y="134" width="14" height="14" rx="2" fill="#ffcf3f" transform="rotate(10 139 141)"/>
-        </g>
-        <!-- stövlar -->
-        <ellipse cx="78" cy="286" rx="22" ry="11" fill="#2b1d16"/>
-        <ellipse cx="124" cy="286" rx="22" ry="11" fill="#2b1d16"/>
-        <!-- rock -->
-        <path d="M48 270 Q 44 200 70 160 L130 160 Q 156 200 152 270 Q 100 284 48 270Z" fill="url(#coat)"/>
-        <path d="M46 268 Q 100 286 154 268 L156 280 Q 100 298 44 280Z" fill="#fff"/>
-        <rect x="52" y="226" width="96" height="12" rx="3" fill="#2b1d16"/>
-        <rect x="90" y="223" width="20" height="18" rx="3" fill="none" stroke="#ffcf3f" stroke-width="4"/>
-        <!-- armar -->
-        <path d="M68 168 Q 40 190 38 222" stroke="url(#coat)" stroke-width="22" fill="none" stroke-linecap="round"/>
-        <path d="M132 168 Q 160 186 164 214" stroke="url(#coat)" stroke-width="22" fill="none" stroke-linecap="round"/>
-        <circle cx="38" cy="228" r="13" fill="#2f9e5b"/>
-        <circle cx="166" cy="220" r="13" fill="#2f9e5b"/>
-        <!-- skägg -->
-        <path d="M54 128 Q 50 190 100 222 Q 150 190 146 128 Q 100 150 54 128Z" fill="#f7f7fb"/>
-        <path d="M70 150 q30 40 60 0" stroke="#dfe3ee" stroke-width="3" fill="none"/>
-        <path d="M80 176 q20 24 40 0" stroke="#dfe3ee" stroke-width="3" fill="none"/>
-        <!-- ansikte -->
-        <ellipse cx="100" cy="128" rx="36" ry="26" fill="#ffd6c0"/>
-        <circle cx="74" cy="134" r="12" fill="url(#cheek)"/>
-        <circle cx="126" cy="134" r="12" fill="url(#cheek)"/>
-        <!-- mustasch -->
-        <path d="M100 146 Q 80 132 60 150 Q 78 164 100 150 Q 122 164 140 150 Q 120 132 100 146Z" fill="#fff"/>
-        <!-- näsa -->
-        <circle cx="100" cy="136" r="15" fill="#f29a86"/>
-        <circle cx="95" cy="131" r="4" fill="#fff" opacity=".6"/>
-        <!-- luva (täcker ögonen, som en riktig svensk tomte) -->
-        <g id="hatTip">
+    <div id="tomte" tabindex="0" role="button" aria-label="Tomten – dra och skaka honom med tummen eller musen. Du kan också trycka på mellanslag upprepade gånger.">
+      <div class="tBody">
+        <!-- Kropp och ansikte (ritas en gång) -->
+        <svg class="tl" viewBox="0 0 200 300" aria-hidden="true">
+          <defs>
+            <radialGradient id="cheek"><stop offset="0" stop-color="#ff8f8f" stop-opacity=".7"/><stop offset="1" stop-color="#ff8f8f" stop-opacity="0"/></radialGradient>
+            <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0303f"/><stop offset="1" stop-color="#a5121f"/></linearGradient>
+            <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0384a"/><stop offset="1" stop-color="#b3101f"/></linearGradient>
+          </defs>
+          <g id="sack">
+            <path d="M140 150 q40 -10 48 40 q6 50 -30 56 q-30 4 -34 -36 q-2 -40 16 -60z" fill="#8a5a33"/>
+            <path d="M140 152 q10 -12 20 -2" stroke="#5b3a1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M158 190 q8 16 4 34" stroke="#6e4524" stroke-width="3" fill="none" opacity=".6"/>
+            <rect x="146" y="138" width="16" height="14" rx="2" fill="#2f9e5b" transform="rotate(-14 154 145)"/>
+            <rect x="132" y="134" width="14" height="14" rx="2" fill="#ffcf3f" transform="rotate(10 139 141)"/>
+          </g>
+          <ellipse cx="78" cy="286" rx="22" ry="11" fill="#2b1d16"/>
+          <ellipse cx="124" cy="286" rx="22" ry="11" fill="#2b1d16"/>
+          <path d="M48 270 Q 44 200 70 160 L130 160 Q 156 200 152 270 Q 100 284 48 270Z" fill="url(#coat)"/>
+          <path d="M46 268 Q 100 286 154 268 L156 280 Q 100 298 44 280Z" fill="#fff"/>
+          <rect x="52" y="226" width="96" height="12" rx="3" fill="#2b1d16"/>
+          <rect x="90" y="223" width="20" height="18" rx="3" fill="none" stroke="#ffcf3f" stroke-width="4"/>
+          <path d="M68 168 Q 40 190 38 222" stroke="url(#coat)" stroke-width="22" fill="none" stroke-linecap="round"/>
+          <path d="M132 168 Q 160 186 164 214" stroke="url(#coat)" stroke-width="22" fill="none" stroke-linecap="round"/>
+          <circle cx="38" cy="228" r="13" fill="#2f9e5b"/>
+          <circle cx="166" cy="220" r="13" fill="#2f9e5b"/>
+          <path d="M54 128 Q 50 190 100 222 Q 150 190 146 128 Q 100 150 54 128Z" fill="#f7f7fb"/>
+          <path d="M70 150 q30 40 60 0" stroke="#dfe3ee" stroke-width="3" fill="none"/>
+          <path d="M80 176 q20 24 40 0" stroke="#dfe3ee" stroke-width="3" fill="none"/>
+          <ellipse cx="100" cy="128" rx="36" ry="26" fill="#ffd6c0"/>
+          <circle cx="74" cy="134" r="12" fill="url(#cheek)"/>
+          <circle cx="126" cy="134" r="12" fill="url(#cheek)"/>
+          <path d="M100 146 Q 80 132 60 150 Q 78 164 100 150 Q 122 164 140 150 Q 120 132 100 146Z" fill="#fff"/>
+          <circle cx="100" cy="136" r="15" fill="#f29a86"/>
+          <circle cx="95" cy="131" r="4" fill="#fff" opacity=".6"/>
+        </svg>
+        <!-- Luvan (eget lager så att den kan svänga utan att något ritas om) -->
+        <svg class="tl" id="hatTip" viewBox="0 0 200 300" aria-hidden="true">
           <path d="M60 122 Q 62 60 100 36 Q 140 10 176 26 Q 150 30 140 60 Q 136 100 140 122Z" fill="url(#hat)"/>
           <circle cx="178" cy="28" r="12" fill="#fff"/>
-        </g>
-        <path d="M56 116 Q 100 96 144 116 Q 148 126 144 132 Q 100 114 56 132 Q 52 124 56 116Z" fill="#fff"/>
-        <!-- yrselstjärnor -->
-        <g id="dizzy" opacity="0">
-          <g class="spin">
-            <path d="M0 -60 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#ffd84a"/>
-            <path d="M52 -20 l3 7 8 1 -6 5 2 8 -7 -5 -7 5 2 -8 -6 -5 8 -1z" fill="#ffd84a"/>
-            <path d="M-54 -14 l3 7 8 1 -6 5 2 8 -7 -5 -7 5 2 -8 -6 -5 8 -1z" fill="#ffd84a"/>
-          </g>
-        </g>
-      </svg>
+        </svg>
+        <svg class="tl" viewBox="0 0 200 300" aria-hidden="true">
+          <path d="M56 116 Q 100 96 144 116 Q 148 126 144 132 Q 100 114 56 132 Q 52 124 56 116Z" fill="#fff"/>
+        </svg>
+        <!-- Yrselstjärnor -->
+        <div id="dizzy"><svg class="spin" viewBox="-70 -75 140 110" aria-hidden="true">
+          <path d="M0 -60 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#ffd84a"/>
+          <path d="M52 -20 l3 7 8 1 -6 5 2 8 -7 -5 -7 5 2 -8 -6 -5 8 -1z" fill="#ffd84a"/>
+          <path d="M-54 -14 l3 7 8 1 -6 5 2 8 -7 -5 -7 5 2 -8 -6 -5 8 -1z" fill="#ffd84a"/>
+        </svg></div>
+      </div>
     </div>
   </div>
 
-  <div class="shadow" id="shadowR"></div>
   <svg class="reindeer flip" id="deerR" viewBox="0 0 220 220" aria-hidden="true"></svg>
 </div>
 

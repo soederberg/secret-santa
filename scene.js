@@ -10,16 +10,13 @@
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-  // Stjärnor
+  // Stjärnor: de flesta statiska, några blinkar via två lager som tonas växelvis
   const stars = document.getElementById('stars');
+  const twA = document.getElementById('twA'), twB = document.getElementById('twB');
   for (let i = 0; i < 140; i++) {
-    const s = el('circle', {
-      cx: (rnd() * 1600).toFixed(1), cy: (rnd() * 520).toFixed(1),
-      r: (rnd() * 1.8 + .4).toFixed(2), fill: '#fff', class: 'star',
-      opacity: (rnd() * .6 + .4).toFixed(2)
-    }, stars);
-    s.style.animationDelay = (rnd() * 3).toFixed(2) + 's';
-    s.style.animationDuration = (2 + rnd() * 3).toFixed(2) + 's';
+    const cx = rnd() * 1600, cy = rnd() * 520, r = rnd() * 1.8 + .4;
+    const layer = cy < 380 && i % 3 === 0 ? (i % 2 ? twA : twB) : stars;
+    el('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: (layer === stars ? r : r + .6).toFixed(2), fill: '#fff', opacity: (rnd() * .6 + .4).toFixed(2) }, layer);
   }
 
   // Gran med snö (och ibland ljusslinga)
@@ -35,8 +32,11 @@
       if (lights) {
         for (let k = 0; k < 4; k++) {
           const bx = -w * .7 + (k / 3) * w * 1.4;
-          const b = el('circle', { cx: bx.toFixed(1), cy: (ty - 12 - Math.abs(bx) * .15).toFixed(1), r: 4, fill: LIGHTS[(k + i) % 4], class: 'bulb' }, g);
-          b.style.animationDelay = ((k + i) * .4).toFixed(1) + 's';
+          const by = ty - 12 - Math.abs(bx) * .15;
+          // ljusen läggs i blinklagren med absoluta koordinater
+          const on = (k + i) % 2 ? twA : twB;
+          el('circle', { cx: (x + bx * s).toFixed(1), cy: (y + by * s).toFixed(1), r: (4 * s).toFixed(1), fill: LIGHTS[(k + i) % 4] }, on);
+          el('circle', { cx: (x + bx * s).toFixed(1), cy: (y + by * s).toFixed(1), r: (3 * s).toFixed(1), fill: LIGHTS[(k + i) % 4], opacity: .45 }, document.getElementById('treesFront'));
         }
       }
     });
@@ -55,10 +55,8 @@
   [[90, 830, 1.5, true], [1500, 820, 1.6, true], [360, 812, 1.1], [1260, 806, 1.15]].forEach(([x, y, s, l]) => tree(front, x, y, s, '#14472f', l));
 
   // Glitter i snön
-  const glit = document.getElementById('glitter');
   for (let i = 0; i < 40; i++) {
-    const c = el('circle', { cx: (rnd() * 1600).toFixed(0), cy: (800 + rnd() * 95).toFixed(0), r: 1.6, fill: '#fff', class: 'star' }, glit);
-    c.style.animationDelay = (rnd() * 3).toFixed(2) + 's';
+    el('circle', { cx: (rnd() * 1600).toFixed(0), cy: (800 + rnd() * 95).toFixed(0), r: 1.8, fill: '#fff' }, i % 2 ? twA : twB);
   }
 
   // Renar framför släden (siluetter)
