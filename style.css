@@ -11,7 +11,10 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+html, body { overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body {
+  position: fixed; inset: 0;
+  -webkit-touch-callout: none;
   background: #0b1236;
   color: var(--ink);
   font-family: 'Nunito', system-ui, sans-serif;
@@ -55,7 +58,7 @@ body {
 #stage {
   position: fixed;
   left: 0; right: 0;
-  bottom: calc(3vh + env(safe-area-inset-bottom));
+  bottom: calc(3svh + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -76,6 +79,9 @@ body {
 #tomteWrap { position: relative; pointer-events: none; }
 #tomte {
   --h: clamp(210px, 42vh, 380px);
+  --h: clamp(210px, 42svh, 380px);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   height: var(--h);
   width: calc(var(--h) * .68);
   cursor: grab;
@@ -246,7 +252,7 @@ input[type=text]:focus { outline: none; border-color: var(--red); box-shadow: 0 
 .cardBody { opacity: 0; animation: rise .6s 1.3s ease-out forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
 .pre { font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 13px; margin: 6px 0 0; }
-.name { font-family: 'Lobster', cursive; font-weight: 400; font-size: clamp(48px, 13vw, 76px); color: var(--red); margin: 4px 0 8px; line-height: 1.1; text-shadow: 0 3px 0 #f6d8a6; }
+.name { font-family: 'Lobster', cursive; font-weight: 400; font-size: clamp(40px, 12vw, 76px); overflow-wrap: anywhere; color: var(--red); margin: 4px 0 8px; line-height: 1.1; text-shadow: 0 3px 0 #f6d8a6; }
 .cardBody p { line-height: 1.5; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
 .secret { display: inline-block; background: #fdecc8; border-radius: 12px; padding: 8px 12px; font-weight: 700; }

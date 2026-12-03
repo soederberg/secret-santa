@@ -4,6 +4,7 @@
   const tomte = $('tomte'), hatTip = $('hatTip'), dizzy = $('dizzy'), bubble = $('bubble');
   const meter = $('meter'), meterFill = $('meterFill');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
   /* ---------------- data från länken ---------------- */
   const tok = location.hash.replace(/^#/, '');
@@ -51,7 +52,7 @@
     progress = 0;
     meter.hidden = false;
     bubble.classList.remove('hide');
-    bubble.textContent = phaseIdx === 0 ? 'Ta tag i mig & skaka!' : 'Skaka igen!';
+    bubble.textContent = phaseIdx === 0 ? (TOUCH ? 'Håll tummen på mig & skaka!' : 'Ta tag i mig & skaka!') : 'Skaka igen!';
   }
 
   /* ---------------- regler-modal ---------------- */
@@ -69,8 +70,14 @@
   soundBtn.addEventListener('click', () => { soundOn = !soundOn; store.set('ss-sound', soundOn ? 'on' : 'off'); syncSoundBtn(); if (soundOn) { unlockAudio(); bell(1046, 0, .12); } });
   function unlockAudio() {
     try {
-      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        // iOS: spela en tyst buffert i samma tryck för att låsa upp ljudet
+        const src = ac.createBufferSource();
+        src.buffer = ac.createBuffer(1, 1, 22050);
+        src.connect(ac.destination); src.start(0);
+      }
+      if (ac.state !== 'running') ac.resume();
     } catch (e) { ac = null; }
   }
   function bell(freq, delay = 0, vol = .1) {
@@ -96,9 +103,17 @@
   let prevVel = { x: 0, y: 0 };
   let rot = 0, hat = 0, hatVel = 0, energy = 0, progress = 0;
   let dragging = false, grab = { x: 0, y: 0 }, lastPtr = null, kbUntil = 0, lastBell = 0, kbDir = 1;
-  const SHAKE_TOTAL = 95000; // ungefär 3–4 sekunders rejält skakande
+  // ungefär 3–4 sekunders rejält skakande. Tummen gör kortare rörelser än musen,
+  // så på pekskärm räcker det med lite mindre.
+  const SHAKE_TOTAL = TOUCH ? 45000 : 95000;
 
   const limits = () => ({ x: Math.min(innerWidth * .32, 200), up: Math.min(innerHeight * .25, 180), down: 24 });
+
+  // iOS: hindra att sidan studsar/scrollar eller zoomar medan man skakar med tummen
+  document.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+  tomte.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  tomte.addEventListener('contextmenu', e => e.preventDefault());
 
   tomte.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -116,7 +131,7 @@
     target.x = Math.max(-L.x, Math.min(L.x, e.clientX - grab.x));
     target.y = Math.max(-L.up, Math.min(L.down, e.clientY - grab.y));
   });
-  const release = () => { dragging = false; tomte.classList.remove('grabbing'); };
+  const release = () => { if (dragging) unlockAudio(); dragging = false; tomte.classList.remove('grabbing'); };
   tomte.addEventListener('pointerup', release);
   tomte.addEventListener('pointercancel', release);
   tomte.addEventListener('lostpointercapture', release);
