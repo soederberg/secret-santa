@@ -93,6 +93,9 @@
   }
   // Bjällra: två deltoner räcker och är snälla mot mobilens processor
   function bell(freq, delay = 0, vol = .1) {
+    try { bellRaw(freq, delay, vol); } catch (e) {}
+  }
+  function bellRaw(freq, delay, vol) {
     if (!soundOn || !ac || ac.state !== 'running') return;
     const t = ac.currentTime + delay;
     [[1, 1, .9], [2.76, .35, .35]].forEach(([m, v, len]) => {
@@ -109,6 +112,9 @@
   const SCALE = [523, 587, 659, 784, 880, 1046, 1175, 1319, 1568, 1760, 2093];
   // litet förvånat "oj!" när man tar tag i tomten
   function gasp() {
+    try { gaspRaw(); } catch (e) {}
+  }
+  function gaspRaw() {
     if (!soundOn || !ac || ac.state !== 'running') return;
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.type = 'triangle';
@@ -196,6 +202,12 @@
     document.body.classList.remove('shaking');
   };
   tomte.addEventListener('pointerup', release);
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  document.addEventListener('touchend', e => { if (!e.touches || !e.touches.length) release(); });
+  document.addEventListener('touchcancel', release);
+  addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
   tomte.addEventListener('pointercancel', release);
   tomte.addEventListener('lostpointercapture', release);
 
@@ -259,6 +271,10 @@
   }
 
   function frame(now) {
+    try { tick(now); } catch (err) { if (window.console) console.error(err); }
+    requestAnimationFrame(frame);
+  }
+  function tick(now) {
     const dt = Math.min(.05, (now - prevT) / 1000); prevT = now;
     acc += dt;
     while (acc >= STEP) { physics(STEP); acc -= STEP; }
@@ -268,18 +284,21 @@
 
     const sx = 1 + sqx, sy = 1 - sqx * .8;
     tomte.style.transform = `translate3d(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-    // luvan lyfts när tomten blir förvånad så att de stora ögonen syns
-    const sv = Math.max(0, surp), u = home.h / 300; // px per ritenhet
-    const lift = (-sv * 15 * u).toFixed(2);
-    hatTip.style.transform = `translate3d(0, ${lift}px, 0) rotate(${hat.toFixed(2)}deg)`;
-    brim.style.transform = `translate3d(0, ${lift}px, 0)`;
-    browsEl.style.transform = `translate3d(0, ${(-sv * 19 * u).toFixed(2)}px, 0)`;
-    const sc = (.55 + .45 * surp).toFixed(3), op = Math.min(1, sv * 1.4).toFixed(2);
+    // luvan lyfts när tomten blir förvånad så att de stora ögonen syns.
+    // Allt anges i procent av tomtens egen storlek, så inget beror på mätningar.
+    if (!isFinite(surp) || !isFinite(surpVel)) { surp = 0; surpVel = 0; }
+    if (!dragging && performance.now() > surpriseUntil + 1500 && surp < .05) { surp = 0; surpVel = 0; } // vila helt
+    const sv = Math.min(1.2, Math.max(0, surp));
+    const lift = (-sv * 5).toFixed(2); // 15 av 300 ritenheter = 5 %
+    hatTip.style.transform = `translate3d(0, ${lift}%, 0) rotate(${hat.toFixed(2)}deg)`;
+    brim.style.transform = `translate3d(0, ${lift}%, 0)`;
+    browsEl.style.transform = `translate3d(0, ${(-sv * 6.3).toFixed(2)}%, 0)`;
+    const sc = (.55 + .45 * sv).toFixed(3), op = sv < .02 ? '0' : Math.min(1, sv * 1.4).toFixed(2);
     faceEl.style.transform = `scale(${sc})`;
     faceEl.style.opacity = op; browsEl.style.opacity = op; pupils.style.opacity = op;
     // pupillerna släpar efter rörelsen och skakar runt
-    const px = Math.max(-4, Math.min(4, -vel.x * .006)) * u, py = Math.max(-4, Math.min(4, -vel.y * .006)) * u;
-    pupils.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${sc})`;
+    const px = Math.max(-2, Math.min(2, -vel.x * .003)), py = Math.max(-1.3, Math.min(1.3, -vel.y * .002));
+    pupils.style.transform = `translate3d(${px.toFixed(2)}%, ${py.toFixed(2)}%, 0) scale(${sc})`;
     const dz = Math.min(1, Math.max(0, (energy - .25) * 2));
     dizzy.style.opacity = dz.toFixed(2);
     if ((dz > 0) !== dizzyOn) { dizzyOn = dz > 0; dizzy.classList.toggle('on', dizzyOn); }
@@ -294,7 +313,6 @@
     }
 
     stepFx(dt, now);
-    requestAnimationFrame(frame);
   }
 
   function finishShake() {
